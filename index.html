@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survival Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #gameContainer {
+            width: 100%;
+            max-width: 900px;
+            height: 90vh;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #e94560;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #mainMenu, #gameScreen, #gameOver {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #gameScreen, #gameOver {
+            display: none;
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #e94560;
+            text-shadow: 0 0 20px #e94560;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .menu-btn, .game-btn {
+            background: linear-gradient(45deg, #e94560, #c7365f);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            margin: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .menu-btn:hover, .game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.6);
+        }
+
+        .toggle-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            width: 80%;
+        }
+
+        .toggle-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #e94560;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        canvas {
+            border: 2px solid #e94560;
+            background: #0f3460;
+            display: none;
+        }
+
+        #gameInfo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        .player-sprite {
+            width: 30px;
+            height: 30px;
+            background: #e94560;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        #lives {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .game-list {
+            list-style: none;
+            text-align: left;
+            font-size: 1.1em;
+            line-height: 2;
+        }
+
+        .game-list li:before {
+            content: "▸ ";
+            color: #e94560;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Main Menu -->
+        <div id="mainMenu">
+            <h1>🎮 SURVIVAL GAMES 🎮</h1>
+            
+            <div class="toggle-section">
+                <h3>⚙️ Settings</h3>
+                <div class="toggle-item">
+                    <span>🔊 Sound Effects</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>🩸 Blood/Gore</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="bloodToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>🏃 Running Enabled</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="runToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>🎵 Background Music</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="musicToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-item">
+                    <span>⚡ Difficulty</span>
+                    <select id="difficultyToggle" style="padding: 5px; border-radius: 5px; background: #1a1a2e; color: white; border: 1px solid #e94560;">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="toggle-section" style="max-height: 200px; overflow-y: auto;">
+                <h3>🎯 Available Games</h3>
+                <ul class="game-list">
+                    <li>Red Light, Green Light</li>
+                    <li>Honeycomb Challenge</li>
+                    <li>Tug of War</li>
+                    <li>Marbles Game</li>
+                    <li>Glass Bridge</li>
+                    <li>Mingle Game</li>
+                </ul>
+            </div>
+
+            <button class="menu-btn" onclick="startGame()">START GAME</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen">
+            <div id="gameInfo">
+                <div>Game: <span id="currentGame">Loading...</span></div>
+                <div>Lives: <span id="lives">❤️❤️❤️</span></div>
+                <div>Score: <span id="score">0</span></div>
+                <div>Round: <span id="round">1</span></div>
+            </div>
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div id="instructions">Use ARROW KEYS to move. SHIFT to run (if enabled). Follow the instructions!</div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOver">
+            <h1 id="gameOverText">GAME OVER</h1>
+            <h2 id="finalScore">Final Score: 0</h2>
+            <p id="gameOverMessage" style="font-size: 1.2em; margin: 20px 0;"></p>
+            <button class="menu-btn" onclick="location.reload()">PLAY AGAIN</button>
+            <button class="menu-btn" onclick="showMainMenu()">MAIN MENU</button>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const config = {
+            sound: true,
+            blood: true,
+            running: true,
+            music: true,
+            difficulty: 'normal'
+        };
+
+        // Game State
+        let gameState = {
+            currentGameIndex: 0,
+            lives: 3,
+            score: 0,
+            round: 1,
+            isPlaying: false
+        };
+
+        const games = [
+            { name: 'Red Light, Green Light', play: playRedLightGreenLight },
+            { name: 'Honeycomb Challenge', play: playHoneycomb },
+            { name: 'Tug of War', play: playTugOfWar },
+            { name: 'Marbles', play: playMarbles },
+            { name: 'Glass Bridge', play: playGlassBridge },
+            { name: 'Mingle', play: playMingle }
+        ];
+
+        // Canvas Setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Player Object
+        const player = {
+            x: 100,
+            y: 500,
+            width: 30,
+            height: 30,
+            speed: 3,
+            isRunning: false,
+            isMoving: false,
+            color: '#e94560'
+        };
+
+        // Input Handling
+        const keys = {};
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === 'Shift') player.isRunning = config.running;
+        });
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+            if (e.key === 'Shift') player.isRunning = false;
+        });
+
+        // Sound Effects (Using Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(frequency, duration, type = 'sine') {
+            if (!config.sound) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Toggle Handlers
+        document.getElementById('soundToggle').addEventListener('change', (e) => {
+            config.sound = e.target.checked;
+        });
+        document.getElementById('bloodToggle').addEventListener('change', (e) => {
+            config.blood = e.target.checked;
+        });
+        document.getElementById('runToggle').addEventListener('change', (e) => {
+            config.running = e.target.checked;
+        });
+        document.getElementById('musicToggle').addEventListener('change', (e) => {
+            config.music = e.target.checked;
+        });
+        document.getElementById('difficultyToggle').addEventListener('change', (e) => {
+            config.difficulty = e.target.value;
+        });
+
+        function startGame() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            canvas.style.display = 'block';
+            gameState.isPlaying = true;
+            updateGameInfo();
+            nextGame();
+        }
+
+        function showMainMenu() {
+            document.getElementById('gameOver').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+            gameState = { currentGameIndex: 0, lives: 3, score: 0, round: 1, isPlaying: false };
+        }
+
+        function updateGameInfo() {
+            document.getElementById('currentGame').textContent = games[gameState.currentGameIndex].name;
+            document.getElementById('lives').innerHTML = '❤️'.repeat(gameState.lives);
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('round').textContent = gameState.round;
+        }
+
+        function nextGame() {
+            if (gameState.lives <= 0) {
+                endGame(false);
+                return;
+            }
+            
+            if (gameState.currentGameIndex >= games.length) {
+                endGame(true);
+                return;
+            }
+
+            player.x = 100;
+            player.y = 500;
+            updateGameInfo();
+            games[gameState.currentGameIndex].play();
+        }
+
+        function endGame(won) {
+            gameState.isPlaying = false;
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'flex';
+            document.getElementById('finalScore').textContent = `Final Score: ${gameState.score}`;
+            
+            if (won) {
+                document.getElementById('gameOverText').textContent = '🎉 YOU WON! 🎉';
+                document.getElementById('gameOverText').style.color = '#4CAF50';
+                document.getElementById('gameOverMessage').textContent = 'Congratulations! You survived all the games!';
+                playSound(523, 0.2);
+                setTimeout(() => playSound(659, 0.2), 200);
+                setTimeout(() => playSound(784, 0.4), 400);
+            } else {
+                document.getElementById('gameOverText').textContent = '💀 ELIMINATED 💀';
+                document.getElementById('gameOverText').style.color = '#e94560';
+                document.getElementById('gameOverMessage').textContent = 'You have been eliminated from the games.';
+                playSound(200, 0.5, 'sawtooth');
+            }
+        }
+
+        // GAME 1: Red Light, Green Light
+        function playRedLightGreenLight() {
+            document.getElementById('instructions').textContent = 'GREEN LIGHT: Move forward! RED LIGHT: Stop moving or be eliminated!';
+            
+            let isGreenLight = true;
+            let timer = 0;
+            let changeInterval = config.difficulty === 'easy' ? 3000 : config.difficulty === 'normal' ? 2000 : 1000;
+            let gameTime = 0;
+            const maxTime = 30000;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            function drawDoll() {
+                const dollX = canvas.width - 100;
+                const dollY = 50;
+                
+                // Doll body
+                ctx.fillStyle = isGreenLight ? '#4CAF50' : '#e94560';
+                ctx.fillRect(dollX - 20, dollY + 40, 40, 60);
+                
+                // Doll head
+                ctx.beginPath();
+                ctx.arc(dollX, dollY, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Eyes
+                ctx.fillStyle = 'black';
+                ctx.fillRect(dollX - 10, dollY - 5, 8, 8);
+                ctx.fillRect(dollX + 2, dollY - 5, 8, 8);
+                
+                // Light indicator
+                ctx.font = 'bold 30px Arial';
+                ctx.fillStyle = isGreenLight ? '#4CAF50' : '#e94560';
+                ctx.fillText(isGreenLight ? 'GO!' : 'STOP!', 20, 50);
+            }
+
+            function gameLoop() {
+                if (!gameState.isPlaying) return;
+                
+                gameTime += 16;
+                timer += 16;
+                
+                if (timer >= changeInterval) {
+                    isGreenLight = !isGreenLight;
+                    timer = 0;
+                    playSound(isGreenLight ? 800 : 400, 0.1);
+                }
+                
+                // Check if player is moving during red light
+                player.isMoving = keys['ArrowUp'] || keys['ArrowDown'] || keys['ArrowLeft'] || keys['ArrowRight'];
+                
+                if (!isGreenLight && player.isMoving) {
+                    loseLife();
+                    playSound(200, 0.5, 'sawtooth');
+                    if (config.blood) {
+                        drawBlood(player.x, player.y);
+                    }
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                // Move player
+                const speed = player.isRunning ? player.speed * 2 : player.speed;
+                if (keys['ArrowUp']) player.y -= speed;
+                if (keys['ArrowDown']) player.y += speed;
+                if (keys['ArrowLeft']) player.x -= speed;
+                if (keys['ArrowRight']) player.x += speed;
+                
+                // Boundaries
+                player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+                player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
+                
+                // Check win condition
+                if (player.y < 100) {
+                    gameState.score += 100;
+                    gameState.currentGameIndex++;
+                    playSound(880, 0.2);
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                // Check time limit
+                if (gameTime >= maxTime) {
+                    loseLife();
+                    playSound(200, 0.5, 'sawtooth');
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                // Draw
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw finish line
+                ctx.fillStyle = '#4CAF50';
+                ctx.fillRect(0, 0, canvas.width, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.fillText('FINISH LINE', canvas.width / 2 - 60, 45);
+                
+                drawDoll();
+                
+                // Draw player
+                ctx.fillStyle = player.color;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, player.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw time bar
+                const timePercent = (maxTime - gameTime) / maxTime;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fillRect(10, canvas.height - 30, canvas.width - 20, 20);
+                ctx.fillStyle = timePercent > 0.3 ? '#4CAF50' : '#e94560';
+                ctx.fillRect(10, canvas.height - 30, (canvas.width - 20) * timePercent, 20);
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            gameLoop();
+        }
+
+        // GAME 2: Honeycomb Challenge
+        function playHoneycomb() {
+            document.getElementById('instructions').textContent = 'Click around the shape outline! Don\'t go outside the lines!';
+            
+            const shapes = ['triangle', 'circle', 'star', 'umbrella'];
+            const currentShape = shapes[Math.floor(Math.random() * shapes.length)];
+            let clicks = 0;
+            const maxClicks = config.difficulty === 'easy' ? 15 : config.difficulty === 'normal' ? 20 : 30;
+            let gameWon = false;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw honeycomb background
+            ctx.fillStyle = '#FFD700';
+            ctx.fillRect(200, 150, 400, 300);
+            
+            // Draw shape outline
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            if (currentShape === 'triangle') {
+                ctx.moveTo(centerX, centerY - 80);
+                ctx.lineTo(centerX - 80, centerY + 60);
+                ctx.lineTo(centerX + 80, centerY + 60);
+                ctx.closePath();
+            } else if (currentShape === 'circle') {
+                ctx.arc(centerX, centerY, 80, 0, Math.PI * 2);
+            } else if (currentShape === 'star') {
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                    const x = centerX + 80 * Math.cos(angle);
+                    const y = centerY + 80 * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+            } else {
+                // Umbrella shape
+                ctx.arc(centerX, centerY - 20, 80, Math.PI, 2 * Math.PI);
+                ctx.lineTo(centerX + 5, centerY + 60);
+                ctx.arc(centerX + 15, centerY + 60, 10, Math.PI, 0);
+            }
+            
+            ctx.stroke();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText(`Shape: ${currentShape.toUpperCase()}`, 20, 50);
+            ctx.fillText(`Clicks: ${clicks}/${maxClicks}`, 20, 80);
+            
+            canvas.onclick = (e) => {
+                if (gameWon) return;
+                
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                clicks++;
+                playSound(600, 0.05);
+                
+                // Draw click mark
+                ctx.fillStyle = '#e94560';
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.fillText(`Clicks: ${clicks}/${maxClicks}`, 20, 80);
+                
+                // Random fail chance if clicking too fast or outside
+                const dist = Math.sqrt((x - centerX) ** 2 + (y - centerY) ** 2);
+                if (dist > 120 || Math.random() < 0.05) {
+                    loseLife();
+                    playSound(200, 0.5, 'sawtooth');
+                    if (config.blood) {
+                        ctx.fillStyle = '#8B0000';
+                        ctx.fillRect(200, 150, 400, 300);
+                    }
+                    canvas.onclick = null;
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                if (clicks >= maxClicks) {
+                    gameWon = true;
+                    gameState.score += 100;
+                    gameState.currentGameIndex++;
+                    playSound(880, 0.2);
+                    canvas.onclick = null;
+                    
+                    ctx.fillStyle = '#4CAF50';
+                    ctx.font = 'bold 40px Arial';
+                    ctx.fillText('SUCCESS!', centerX - 100, 100);
+                    
+                    setTimeout(nextGame, 1500);
+                }
+            };
+        }
+
+        // GAME 3: Tug of War
+        function playTugOfWar() {
+            document.getElementById('instructions').textContent = 'Rapidly press SPACE to pull the rope! Don\'t let the rope reach the edge!';
+            
+            let ropePosition = canvas.width / 2;
+            let enemyPull = config.difficulty === 'easy' ? 0.3 : config.difficulty === 'normal' ? 0.5 : 0.8;
+            let gameTime = 0;
+            const maxTime = 20000;
+            
+            let spacePressed = false;
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && !spacePressed) {
+                    spacePressed = true;
+                    ropePosition -= 5;
+                    playSound(300, 0.05);
+                }
+            });
+            document.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') spacePressed = false;
+            });
+            
+            function gameLoop() {
+                if (!gameState.isPlaying) return;
+                
+                gameTime += 16;
+                ropePosition += enemyPull;
+                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw danger zones
+                ctx.fillStyle = 'rgba(233, 69, 96, 0.3)';
+                ctx.fillRect(0, 0, 100, canvas.height);
+                ctx.fillRect(canvas.width - 100, 0, 100, canvas.height);
+                
+                // Draw center line
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2, 0);
+                ctx.lineTo(canvas.width / 2, canvas.height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                // Draw rope
+                ctx.strokeStyle = '#8B4513';
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                ctx.moveTo(100, canvas.height / 2);
+                ctx.lineTo(canvas.width - 100, canvas.height / 2);
+                ctx.stroke();
+                
+                // Draw marker
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(ropePosition, canvas.height / 2, 15, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw teams
+                ctx.fillStyle = '#4CAF50';
+                ctx.fillRect(50, canvas.height / 2 - 50, 40, 80);
+                ctx.fillStyle = '#e94560';
+                ctx.fillRect(canvas.width - 90, canvas.height / 2 - 50, 40, 80);
+                
+                // Draw time bar
+                const timePercent = (maxTime - gameTime) / maxTime;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fillRect(10, canvas.height - 30, canvas.width - 20, 20);
+                ctx.fillStyle = timePercent > 0.3 ? '#4CAF50' : '#e94560';
+                ctx.fillRect(10, canvas.height - 30, (canvas.width - 20) * timePercent, 20);
+                
+                // Check win/lose
+                if (ropePosition < 120) {
+                    gameState.score += 100;
+                    gameState.currentGameIndex++;
+                    playSound(880, 0.2);
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                if (ropePosition > canvas.width - 120 || gameTime >= maxTime) {
+                    loseLife();
+                    playSound(200, 0.5, 'sawtooth');
+                    setTimeout(nextGame, 1000);
+                    return;
+                }
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            gameLoop();
+        }
+
+        // GAME 4: Marbles
+        function playMarbles() {
+            document.getElementById('instructions').textContent = 'Click on the correct marble! Remember the pattern!';
+            
+            const marbles = [];
+            const numMarbles = config.difficulty === 'easy' ? 3 : config.difficulty === 'normal' ? 5 : 7;
+            const correctIndex = Math.floor(Math.random() * numMarbles);
+            let phase = 'memorize';
+            let timer = 0;
+            
+            // Create marbles
+            for (let i = 0; i < numMarbles; i++) {
+                marbles.push({
+                    x: 150 + i * 100,
+                    y: canvas.height / 2,
+                    radius: 25,
+                    isCorrect: i === correctIndex,
+                    color: i === correctIndex ? '#FFD700' : '#888'
+                });
+            }
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                if (phase === 'memorize') {
+                    ctx.fillText('MEMORIZE THE GOLD MARBLE!', canvas.width / 2 - 180, 50);
+                } else {
+                    ctx.fillText('CLICK THE GOLD MARBLE!', canvas.width / 2 - 150, 50);
+                }
+                
+                marbles.forEach((marble, index) => {
+                    if (phase === 'memorize' || marble.isCorrect) {
+                        ctx.fillStyle = marble.color;
+                    } else {
+                        ctx.fillStyle = '#888';
+                    }
+                    ctx.beginPath();
+                    ctx.arc(marble.x, marble.y, marble.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                });
+            }
+            
+            draw();
+            
+            setTimeout(() => {
+                phase = 'guess';
+                draw();
+                
+                canvas.onclick = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    let clicked = false;
+                    marbles.forEach(marble => {
+                        const dist = Math.sqrt((x - marble.x) ** 2 + (y - marble.y) ** 2);
+                        if (dist < marble.radius) {
+                            clicked = true;
+                            if (marble.isCorrect) {
+                                gameState.score += 100;
+                                gameState.currentGameIndex++;
+                                playSound(880, 0.2);
+                                canvas.onclick = null;
+                                setTimeout(nextGame, 1000);
+                            } else {
+                                loseLife();
+                                playSound(200, 0.5, 'sawtooth');
+                                canvas.onclick = null;
+                                if (config.blood) {
+                                    ctx.fillStyle = '#8B0000';
+                                    ctx.beginPath();
+                                    ctx.arc(marble.x, marble.y, marble.radius * 2, 0, Math.PI * 2);
+                                    ctx.fill();
+                                }
+                                setTimeout(nextGame, 1000);
+                            }
+                        }
+                    });
+                };
+            }, 3000);
+        }
+
+        // GAME 5: Glass Bridge
+        function playGlassBridge() {
+            document.getElementById('instructions').textContent = 'Click on the safe glass panels! One is safe, one will break!';
+            
+            const panels = [];
+            const rows = config.difficulty === 'easy' ? 8 : config.difficulty === 'normal' ? 12 : 16;
+            let currentRow = 0;
+            
+            for (let i = 0; i < rows; i++) {
+                panels.push({
+                    left: { x: 250, y: 100 + i * 35, safe: Math.random() > 0.5 },
+                    right: { x: 450, y: 100 + i * 35, safe: true }
+                });
+                panels[i].left.safe = !panels[i].right.safe;
+                if (Math.random() > 0.5) {
+                    const temp = panels[i].left.safe;
+                    panels[i].left.safe = panels[i].right.safe;
+                    panels[i].right.safe = temp;
+                }
+            }
+            
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background
+                ctx.fillStyle = '#0a0a0a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 20px Arial';
+                ctx.fillText(`Bridge Step: ${currentRow + 1}/${rows}`, 20, 50);
+                
+                // Draw panels
+                panels.forEach((row, index) => {
+                    const alpha = index < currentRow ? 0.3 : 1;
+                    
+                    // Left panel
+                    ctx.fillStyle = row.left.safe ? `rgba(100, 200, 255, ${alpha})` : `rgba(150, 150, 255, ${alpha})`;
+                    ctx.fillRect(row.left.x, row.left.y, 150, 30);
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(row.left.x, row.left.y, 150, 30);
+                    
+                    // Right panel
+                    ctx.fillStyle = row.right.safe ? `rgba(100, 200, 255, ${alpha})` : `rgba(150, 150, 255, ${alpha})`;
+                    ctx.fillRect(row.right.x, row.right.y, 150, 30);
+                    ctx.strokeRect(row.right.x, row.right.y, 150, 30);
+                    
+                    // Highlight current row
+                    if (index === currentRow) {
+                        ctx.strokeStyle = '#FFD700';
+                        ctx.lineWidth = 4;
+                        ctx.strokeRect(row.left.x, row.left.y, 150, 30);
+                        ctx.strokeRect(row.right.x, row.right.y, 150, 30);
+                    }
+                });
+            }
+            
+            draw();
+            
+            canvas.onclick = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const row = panels[currentRow];
+                let clickedPanel = null;
+                
+                if (x >= row.left.x && x <= row.left.x + 150 && y >= row.left.y && y <= row.left.y + 30) {
+                    clickedPanel = row.left;
+                } else if (x >= row.right.x && x <= row.right.x + 150 && y >= row.right.y && y <= row.right.y + 30) {
+                    clickedPanel = row.right;
+                }
+                
+                if (clickedPanel) {
+                    if (clickedPanel.safe) {
+                        playSound(600, 0.1);
+                        currentRow++;
+                        
+                        if (currentRow >= rows) {
+                            gameState.score += 150;
+                            gameState.currentGameIndex++;
+                            playSound(880, 0.2);
+                            canvas.onclick = null;
+                            setTimeout(nextGame, 1000);
+                            return;
+                        }
+                        
+                        draw();
+                    } else {
+                        loseLife();
+                        playSound(200, 0.5, 'sawtooth');
+                        canvas.onclick = null;
+                        
+                        if (config.blood) {
+                            ctx.fillStyle = '#8B0000';
+                            ctx.fillRect(clickedPanel.x, clickedPanel.y, 150, 30);
+                        }
+                        
+                        setTimeout(nextGame, 1000);
+                    }
+                }
+            };
+        }
+
+        // GAME 6: Mingle
+        function playMingle() {
+            document.getElementById('instructions').textContent = 'Form groups of the correct size! Use arrow keys to move, press SPACE near others to join!';
+            
+            const npcs = [];
+            const numNPCs = 15;
+            const targetGroupSize = config.difficulty === 'easy' ? 2 : config.difficulty === 'normal' ? 3 : 4;
+            let timeLeft = 15000;
+            let group = [player];
+            
+            // Create NPCs
+            for (let i = 0; i < numNPCs; i++) {
+                npcs.push({
+                    x: Math.random() * (canvas.width - 60) + 30,
+                    y: Math.random() * (canvas.height - 60) + 30,
+                    width: 25,
+                    height: 25,
+                    inGroup: false,
+                    vx: (Math.random() - 0.5) * 2,
+                    vy: (Math.random() - 0.5) * 2
+                });
+            }
+            
+            let spacePressed = false;
+            const spaceHandler = (e) => {
+                if (e.code === 'Space' && !spacePressed) {
+                    spacePressed = true;
+                    
+                    npcs.forEach(npc => {
+                        const dist = Math.sqrt((player.x - npc.x) ** 2 + (player.y - npc.y) ** 2);
+                        if (dist < 60 && !npc.inGroup && group.length < targetGroupSize) {
+                            npc.inGroup = true;
+                            group.push(npc);
+                            playSound(700, 0.1);
+                        }
+                    });
+                }
+            };
+            
+            document.addEventListener('keydown', spaceHandler);
+            document.addEventListener('keyup', (e) => {
+                if (e.code === 'Space') spacePressed = false;
+            });
+            
+            function gameLoop() {
+                if (!gameState.isPlaying) return;
+                
+                timeLeft -= 16;
+                
+                // Move player
+                const speed = player.isRunning ? player.speed * 2 : player.speed;
+                if (keys['ArrowUp']) player.y -= speed;
+                if (keys['ArrowDown']) player.y += speed;
+                if (keys['ArrowLeft']) player.x -= speed;
+                if (keys['ArrowRight']) player.x += speed;
+                
+                player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+                player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
+                
+                // Move NPCs
+                npcs.forEach(npc => {
+                    if (!npc.inGroup) {
+                        npc.x += npc.vx;
+                        npc.y += npc.vy;
+                        
+                        if (npc.x < 0 || npc.x > canvas.width - npc.width) npc.vx *= -1;
+                        if (npc.y < 0 || npc.y > canvas.height - npc.height) npc.vy *= -1;
+                    }
+                });
+                
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw info
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                ctx.fillText(`Form group of ${targetGroupSize}!`, 20, 40);
+                ctx.fillText(`Current: ${group.length}/${targetGroupSize}`, 20, 70);
+                
+                // Draw time
+                const timePercent = timeLeft / 15000;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fillRect(10, canvas.height - 30, canvas.width - 20, 20);
+                ctx.fillStyle = timePercent > 0.3 ? '#4CAF50' : '#e94560';
+                ctx.fillRect(10, canvas.height - 30, (canvas.width - 20) * timePercent, 20);
+                
+                // Draw NPCs
+                npcs.forEach(npc => {
+                    ctx.fillStyle = npc.inGroup ? '#FFD700' : '#888';
+                    ctx.beginPath();
+                    ctx.arc(npc.x + npc.width/2, npc.y + npc.height/2, npc.width/2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Draw player
+                ctx.fillStyle = '#e94560';
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, player.width/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Check win/lose
+                if (timeLeft <= 0) {
+                    document.removeEventListener('keydown', spaceHandler);
+                    
+                    if (group.length === targetGroupSize) {
+                        gameState.score += 150;
+                        gameState.currentGameIndex++;
+                        playSound(880, 0.2);
+                        setTimeout(nextGame, 1000);
+                        return;
+                    } else {
+                        loseLife();
+                        playSound(200, 0.5, 'sawtooth');
+                        setTimeout(nextGame, 1000);
+                        return;
+                    }
+                }
+                
+                requestAnimationFrame(gameLoop);
+            }
+            
+            gameLoop();
+        }
+
+        function loseLife() {
+            gameState.lives--;
+            updateGameInfo();
+        }
+
+        function drawBlood(x, y) {
+            ctx.fillStyle = '#8B0000';
+            for (let i = 0; i < 10; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 30;
+                const bx = x + Math.cos(angle) * dist;
+                const by = y + Math.sin(angle) * dist;
+                ctx.beginPath();
+                ctx.arc(bx, by, Math.random() * 5 + 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    </script>
+</body>
+</html>
